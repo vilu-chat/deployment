@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ .Chart.Name }}-db
+  labels:
+    app: {{ .Chart.Name }}-db
+spec:
+  serviceName: {{ .Chart.Name }}-db-headless
+  replicas: 1
+  selector:
+    matchLabels:
+      app: {{ .Chart.Name }}-db
+  template:
+    metadata:
+      labels:
+        app: {{ .Chart.Name }}-db
+    spec:
+      containers:
+        - name: postgres
+          image: {{ .Values.postgres.image }}
+          imagePullPolicy: IfNotPresent
+          {{- if .Values.postgres.appArmorUnconfined }}
+          securityContext:
+            appArmorProfile:
+              type: Unconfined
+          {{- end }}
+          ports:
+            - name: postgres
+              containerPort: 5432
+          envFrom:
+            - configMapRef:
+                name: {{ .Chart.Name }}-db-config
+            - secretRef:
+                name: {{ .Chart.Name }}-db-credentials
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""]
+            periodSeconds: 5
+            timeoutSeconds: 3
+          volumeMounts:
+            - mountPath: /var/lib/postgresql/data
+              name: data
+          {{- if .Values.postgres.resourceLimit }}
+          resources:
+            limits:
+              memory: {{ .Values.postgres.memory | quote }}
+            requests:
+              cpu: {{ .Values.postgres.cpu | quote }}
+              memory: {{ .Values.postgres.memory | quote }}
+          {{- end }}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ .Chart.Name }}-db-data

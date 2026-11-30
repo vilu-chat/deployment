@@ -1,0 +1,43 @@
+# PostgreSQL Database Configuration
+postgres:
+  storageClassName: "local-path"
+  timezone: "Europe/Stockholm"
+  user: "keycloak"
+  password: "admin"  # CHANGE THIS!
+  image: "postgres:16"
+  resourceLimit: false
+  cpu: "1000m"
+  memory: "1000Mi"
+  storage: "5Gi"
+
+# Keycloak Configuration
+keycloak:
+  replicas: 1
+  image: quay.io/keycloak/keycloak:23.0
+
+  # Admin credentials (CHANGE THESE!)
+  adminUser: admin
+  adminPassword: admin
+
+  # Database configuration
+  database:
+    vendor: postgres
+    host: keycloak-db  # Service name of the Keycloak database, same namespace
+    port: 5432
+    database: keycloak
+    username: keycloak
+    password: admin  # Must match PostgreSQL password
+
+  # Resource limits (optional)
+  resources:
+    limits:
+      cpu: 2000m   # startup (Quarkus augmentation) is CPU-bound
+      memory: 1Gi
+    requests:
+      cpu: 500m
+      memory: 256Mi
+
+# Ingress configuration
+domain: domain.example.com  # Change to your domain
+email: mail@example.com              # Change to your email
+certIssuer: letsencrypt-staging       # Use letsencrypt-prod for production

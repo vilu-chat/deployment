@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: keycloak-db
+  labels:
+    app: keycloak-db
+spec:
+  serviceName: "keycloak-db-headless"
+  replicas: 1
+  selector:
+    matchLabels:
+      app: keycloak-db
+  template:
+     metadata:
+       labels:
+          app: keycloak-db
+     spec:
+         containers:
+           - name: postgres
+             image: {{ .Values.postgres.image }}
+             securityContext:                     # Added
+                appArmorProfile:                  # these
+                  type: Unconfined                # lines
+             imagePullPolicy: "IfNotPresent"
+             ports:
+               - containerPort: 5432
+             envFrom:
+               - configMapRef:
+                   name: keycloak-db-config
+               - secretRef:
+                   name: keycloak-db-credentials
+             volumeMounts:
+               - mountPath: /var/lib/postgresql/data
+                 name: keycloak-db
+             {{ if .Values.postgres.resourceLimit }}
+             resources:
+                limits:
+                  memory: {{ .Values.postgres.memory | quote }}
+                requests:
+                  cpu: {{ .Values.postgres.cpu | quote }}
+                  memory: {{ .Values.postgres.memory | quote }}
+             {{ end }}
+         volumes:
+           - name: keycloak-db
+             persistentVolumeClaim:
+               claimName: keycloak-db-data

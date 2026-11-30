@@ -1,0 +1,50 @@
+# Copy to values.yaml (gitignored) and edit.
+
+# Application
+image:
+  repository: ghcr.io/vilu-chat/user-service
+  tag: sha-ec04325            # pinned: use the sha-... tag of the build you want to deploy
+  pullPolicy: IfNotPresent
+replicas: 1
+port: 8001
+workers: 2                    # gunicorn workers per pod
+threads: 4
+dbPoolSize: 3                 # per worker
+dbMaxOverflow: 2
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    memory: 384Mi
+
+# PostgreSQL (dedicated to this service)
+postgres:
+  storageClassName: "local-path"
+  timezone: "Europe/Stockholm"
+  image: "postgres:16"
+  database: user_service
+  user: user_svc
+  password: "change-me"       # CHANGE THIS. Must be URL-safe: it is embedded in a database URL.
+  storage: "5Gi"
+  # Same workaround as keycloak-chart (AppArmor profile Unconfined on the postgres container).
+  appArmorUnconfined: true
+  resourceLimit: false
+  cpu: "500m"
+  memory: "512Mi"
+
+# Keycloak (token validation)
+keycloak:
+  issuer: https://auth.domain.example.com/realms/chat   # CHANGE THIS: must equal the token's "iss"
+  jwksUrl: http://keycloak:8080/realms/chat/protocol/openid-connect/certs  # in-cluster Service
+  audience: chat-api
+
+# Browser origins allowed to call the API (exact, no trailing slash)
+cors:
+  allowedOrigins:
+    - https://domain.example.com   # CHANGE THIS: where the frontend is served
+
+# Ingress
+domain: users.domain.example.com   # CHANGE THIS
+certIssuer: letsencrypt-staging    # Use letsencrypt-prod for production
+ingressPath: /api                  # /healthz, /readyz and /docs are not exposed
