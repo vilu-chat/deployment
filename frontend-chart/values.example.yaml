@@ -1,0 +1,31 @@
+# Copy to values.yaml (gitignored) and edit.
+
+image:
+  repository: ghcr.io/vilu-chat/frontend-viluchat
+  tag: sha-0000000            # pinned: use the sha-... tag of the build you want to deploy
+  pullPolicy: IfNotPresent
+replicas: 1
+port: 8080
+resources:
+  requests:
+    cpu: 10m
+    memory: 16Mi
+  limits:
+    memory: 64Mi
+
+# Rendered to /usr/share/nginx/html/config.json at deploy time (see public/config.json).
+# Everything here is public: the browser downloads it. Never put secrets in it.
+config:
+  keycloak:
+    url: https://login.domain.example.com
+    realm: chat
+    clientId: viluchat-frontend
+  api:                        # base URLs INCLUDING /api but NOT /v1: the frontend appends /v1/...
+    users: https://users.domain.example.com/api
+    messages: https://messages.domain.example.com/api
+  wsUrl: ""                   # WebSocket gateway, not deployed yet
+  vapidPublicKey: ""
+
+# Ingress
+domain: domain.example.com    # CHANGE THIS: must equal the CORS origin of the services and the Keycloak client's redirect URI
+certIssuer: letsencrypt-staging   # Use letsencrypt-prod for production
