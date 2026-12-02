@@ -31,6 +31,9 @@ spec:
             - {{ .Values.threads | quote }}
           env:
             {{- include "svc.env" . | nindent 12 }}
+            {{- if and .Values.storage .Values.storage.enabled }}
+            {{- include "svc.storageEnv" . | nindent 12 }}
+            {{- end }}
           ports:
             - name: http
               containerPort: {{ .Values.port }}
