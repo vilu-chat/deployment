@@ -1,0 +1,96 @@
+# Creates the buckets and applies their CORS rules and the public-read policy. Safe to repeat.
+#  - post-install: RustFS is part of this release, so it does not exist yet during pre-install.
+#  - post-upgrade: picks up changes to the buckets or the allowed origins.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Chart.Name }}-bootstrap
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-weight": "-5"
+    "helm.sh/hook-delete-policy": before-hook-creation
+data:
+  cors.json: |
+    {{- dict "CORSRules" (list (dict
+          "AllowedOrigins" .Values.cors.allowedOrigins
+          "AllowedMethods" (list "GET" "PUT" "HEAD")
+          "AllowedHeaders" (list "Content-Type")
+          "ExposeHeaders" (list "ETag")
+          "MaxAgeSeconds" 600)) | toPrettyJson | nindent 4 }}
+  public-read-policy.json: |
+    {{- /* the bucket name is filled in by the script */}}
+    {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Effect": "Allow",
+          "Principal": {"AWS": ["*"]},
+          "Action": ["s3:GetObject"],
+          "Resource": ["arn:aws:s3:::BUCKET/*"]
+        }
+      ]
+    }
+  bootstrap.sh: |
+    set -eu
+    export AWS_CONFIG_FILE=/tmp/aws-config AWS_EC2_METADATA_DISABLED=true AWS_PAGER=""
+    aws configure set default.s3.addressing_style path   # RustFS supports path-style only
+    s3api() { aws --endpoint-url "http://{{ .Chart.Name }}:{{ .Values.port }}" s3api "$@"; }
+
+    echo "waiting for RustFS"
+    until s3api list-buckets >/dev/null 2>&1; do sleep 2; done
+
+    ensure_bucket() {
+      if s3api head-bucket --bucket "$1" >/dev/null 2>&1; then echo "bucket $1 exists"
+      else s3api create-bucket --bucket "$1" >/dev/null && echo "bucket $1 created"; fi
+      s3api put-bucket-cors --bucket "$1" --cors-configuration file:///config/cors.json
+      echo "bucket $1: cors set"
+    }
+{{- range .Values.buckets.private }}
+    ensure_bucket {{ . | quote }}
+{{- end }}
+{{- range .Values.buckets.publicRead }}
+    ensure_bucket {{ . | quote }}
+    sed "s/BUCKET/{{ . }}/" /config/public-read-policy.json > /tmp/policy.json
+    s3api put-bucket-policy --bucket {{ . | quote }} --policy file:///tmp/policy.json
+    echo "bucket {{ . }}: public read policy set"
+{{- end }}
+    echo "done"
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Chart.Name }}-bootstrap
+  labels:
+    app: {{ .Chart.Name }}-bootstrap
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-weight": "0"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 4
+  activeDeadlineSeconds: 600
+  template:
+    metadata:
+      labels:
+        app: {{ .Chart.Name }}-bootstrap
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: bootstrap
+          image: {{ .Values.bootstrap.image }}
+          command: ["sh", "/config/bootstrap.sh"]
+          envFrom:
+            - secretRef:
+                name: {{ .Chart.Name }}-credentials
+          env:
+            - name: AWS_DEFAULT_REGION
+              value: us-east-1
+          volumeMounts:
+            - name: config
+              mountPath: /config
+          securityContext:
+            allowPrivilegeEscalation: false
+      volumes:
+        - name: config
+          configMap:
+            name: {{ .Chart.Name }}-bootstrap

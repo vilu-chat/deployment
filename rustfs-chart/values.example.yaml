@@ -1,0 +1,43 @@
+# Copy to values.yaml (gitignored) and edit.
+
+image:
+  repository: rustfs/rustfs
+  tag: "1.0.0"                # pinned: never use latest
+  pullPolicy: IfNotPresent
+port: 9000                    # S3 API. The web console (9001) is not exposed; use kubectl port-forward.
+resources:
+  requests:
+    cpu: 50m
+    memory: 256Mi
+  limits:
+    memory: 1Gi
+
+# One shared key pair for all services (the S3 equivalent of a username and password).
+# Generate with:  openssl rand -hex 10   (access key)   and   openssl rand -hex 20   (secret key)
+credentials:
+  accessKey: "change-me"      # CHANGE THIS
+  secretKey: "change-me"      # CHANGE THIS
+
+storage:
+  storageClassName: "local-path"
+  size: "10Gi"                # local-path does not enforce this; the app's quotas are the real limit
+
+# Buckets created by the bootstrap Job (idempotent: safe to run on every upgrade).
+buckets:
+  private:                    # presigned URLs only
+    - attachments
+  publicRead:                 # anyone may GET an object, only the services may write
+    - avatars
+
+# Browser origins that may upload to and download from the buckets (exact, no trailing slash).
+cors:
+  allowedOrigins:
+    - https://domain.example.com   # CHANGE THIS: where the frontend is served
+
+bootstrap:
+  image: amazon/aws-cli:2.43.1
+
+# Ingress: browsers talk to RustFS directly through presigned URLs.
+# Services must use the same address in STORAGE_ENDPOINT_PUBLIC, because a presigned URL is bound to its host.
+domain: files.domain.example.com   # CHANGE THIS
+certIssuer: letsencrypt-prod
