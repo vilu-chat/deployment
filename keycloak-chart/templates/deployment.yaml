@@ -13,6 +13,8 @@ spec:
     metadata:
       labels:
         app: keycloak
+      annotations:
+        checksum/theme: {{ include (print $.Template.BasePath "/theme-configmap.yaml") . | sha256sum }}
     spec:
       containers:
       - name: keycloak
@@ -52,6 +54,10 @@ spec:
           value: "true"
         - name: KC_METRICS_ENABLED
           value: "true"
+        volumeMounts:
+        - name: theme
+          mountPath: /opt/keycloak/themes/viluchat
+          readOnly: true
         ports:
         - name: http
           containerPort: 8080
@@ -82,3 +88,13 @@ spec:
           timeoutSeconds: 5
         resources:
           {{- toYaml .Values.keycloak.resources | nindent 10 }}
+      volumes:
+      - name: theme
+        configMap:
+          name: keycloak-theme
+          items:
+          {{- range $path, $_ := .Files.Glob "themes/viluchat/**" }}
+          {{- $relativePath := $path | trimPrefix "themes/viluchat/" }}
+          - key: {{ $relativePath | replace "/" "." }}
+            path: {{ $relativePath }}
+          {{- end }}
