@@ -31,7 +31,7 @@ body {
   font-weight: 700;
 }
 
-main { display: flex; align-items: center; justify-content: center; padding: 32px 20px; }
+main { display: flex; align-items: safe center; justify-content: center; padding: 32px 20px; }
 .card { width: 100%; max-width: 380px; }
 h1 { margin-bottom: 8px; font-size: 33px; letter-spacing: -0.02em; }
 .muted { color: var(--muted); font-size: 15px; }
@@ -39,7 +39,7 @@ h1 { margin-bottom: 8px; font-size: 33px; letter-spacing: -0.02em; }
 form { display: flex; flex-direction: column; margin-top: 28px; }
 label { margin-bottom: 6px; font-size: 14px; font-weight: 500; }
 
-input[type="text"], input[type="password"] {
+input[type="text"], input[type="email"], input[type="password"] {
   width: 100%;
   height: 50px;
   margin-bottom: 18px;
@@ -52,6 +52,7 @@ input[type="text"], input[type="password"] {
   font-size: 16px;
 }
 input[aria-invalid="true"] { border-color: #ff3b30 !important; }
+.field-error { margin: -12px 0 16px; color: #ff6961; font-size: 13px; }
 :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 
 .password { position: relative; }

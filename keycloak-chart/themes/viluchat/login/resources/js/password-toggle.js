@@ -1,8 +1,9 @@
-const passwordInput = document.getElementById('password')
-const passwordToggle = document.getElementById('password-toggle')
+for (const toggle of document.querySelectorAll('[data-toggles]')) {
+  const passwordInput = document.getElementById(toggle.dataset.toggles)
 
-passwordToggle.addEventListener('click', () => {
-  const reveal = passwordInput.type === 'password'
-  passwordInput.type = reveal ? 'text' : 'password'
-  passwordToggle.setAttribute('aria-pressed', String(reveal))
-})
+  toggle.addEventListener('click', () => {
+    const reveal = passwordInput.type === 'password'
+    passwordInput.type = reveal ? 'text' : 'password'
+    toggle.setAttribute('aria-pressed', String(reveal))
+  })
+}

@@ -1,22 +1,5 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <title>${msg("signInTitle")} · ViLuChat</title>
-  <link rel="icon" type="image/svg+xml" href="${url.resourcesPath}/img/logo.svg">
-  <link rel="stylesheet" href="${url.resourcesPath}/css/login.css">
-  <script src="${url.resourcesPath}/js/password-toggle.js" defer></script>
-</head>
-<body>
-  <aside class="brand">
-    <img src="${url.resourcesPath}/img/logo.svg" alt="" width="96" height="96">
-    <span>ViLuChat</span>
-  </aside>
-
-  <main>
-    <div class="card">
+<#import "layout.ftl" as layout>
+<@layout.page msg("signInTitle")>
       <h1>${msg("signInTitle")}</h1>
       <p class="muted">${msg("signInSubtitle")}</p>
 
@@ -36,12 +19,7 @@
         <label for="password">${msg("password")}</label>
         <div class="password">
           <input id="password" name="password" type="password" placeholder="${msg("passwordPlaceholder")}" autocomplete="current-password" required <#if hasCredentialError>aria-invalid="true"</#if>>
-          <button type="button" id="password-toggle" aria-label="Show password" aria-pressed="false">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7-10-7-10-7Z"/>
-              <circle cx="12" cy="12" r="3"/>
-            </svg>
-          </button>
+          <@layout.passwordToggle "password" />
         </div>
 
         <#if realm.rememberMe && !usernameHidden??>
@@ -58,7 +36,4 @@
       <#if realm.password && realm.registrationAllowed && !registrationDisabled??>
         <p class="register muted">${msg("noAccount")} <a href="${url.registrationUrl}">${msg("doRegister")}</a></p>
       </#if>
-    </div>
-  </main>
-</body>
-</html>
+</@layout.page>
