@@ -23,6 +23,12 @@ spec:
         - name: {{ .Chart.Name }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          # Start the binary directly instead of through the image's /entrypoint.sh. The script only
+          # validates the credentials and creates /data, but it pipes them through busybox `tr`, which
+          # segfaults on our k3s node (Ubuntu 26.04, kernel 7.0) and made the pod fail with
+          # "RUSTFS_ACCESS_KEY must not be empty". The PVC mounts /data, so nothing else is needed.
+          command: ["/usr/bin/rustfs"]
+          args: ["/data"]
           env:
             - name: RUSTFS_VOLUMES
               value: /data
