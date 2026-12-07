@@ -8,7 +8,7 @@ domain: users.group-14-m7011e-ltu.se
 image:
   pullPolicy: IfNotPresent
   repository: ghcr.io/vilu-chat/user-service
-  tag: sha-ec04325
+  tag: sha-e82c802
 ingressPath: /api
 keycloak:
   audience: chat-api
