@@ -57,3 +57,6 @@ storage:
   endpointInternal: http://rustfs:9000               # the in-cluster Service of rustfs-chart
   bucket: attachments
   secretName: rustfs-credentials                      # created by rustfs-chart
+
+# false when the Secrets are managed outside the chart (Sealed Secrets)
+createSecrets: true

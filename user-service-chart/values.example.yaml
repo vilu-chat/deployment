@@ -48,3 +48,6 @@ cors:
 domain: users.domain.example.com   # CHANGE THIS
 certIssuer: letsencrypt-staging    # Use letsencrypt-prod for production
 ingressPath: /api                  # /healthz, /readyz and /docs are not exposed
+
+# false when the Secrets are managed outside the chart (Sealed Secrets)
+createSecrets: true

@@ -41,3 +41,6 @@ bootstrap:
 # Services must use the same address in STORAGE_ENDPOINT_PUBLIC, because a presigned URL is bound to its host.
 domain: files.domain.example.com   # CHANGE THIS
 certIssuer: letsencrypt-prod
+
+# false when the Secrets are managed outside the chart (Sealed Secrets)
+createSecrets: true

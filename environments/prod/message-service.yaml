@@ -1,0 +1,44 @@
+certIssuer: letsencrypt-prod
+cors:
+  allowedOrigins:
+    - https://group-14-m7011e-ltu.se
+dbMaxOverflow: 2
+dbPoolSize: 3
+domain: messages.group-14-m7011e-ltu.se
+image:
+  pullPolicy: IfNotPresent
+  repository: ghcr.io/vilu-chat/message-service
+  tag: sha-3161f86
+ingressPath: /api
+keycloak:
+  audience: chat-api
+  issuer: https://login.group-14-m7011e-ltu.se/realms/chat
+  jwksUrl: http://keycloak:8080/realms/chat/protocol/openid-connect/certs
+port: 8002
+postgres:
+  appArmorUnconfined: true
+  cpu: 500m
+  database: message_service
+  image: postgres:16
+  memory: 512Mi
+  resourceLimit: false
+  storage: 5Gi
+  storageClassName: local-path
+  timezone: Europe/Stockholm
+  user: message_svc
+replicas: 1
+resources:
+  limits:
+    memory: 384Mi
+  requests:
+    cpu: 50m
+    memory: 128Mi
+storage:
+  bucket: attachments
+  enabled: true
+  endpointInternal: http://rustfs:9000
+  endpointPublic: https://files.group-14-m7011e-ltu.se
+  secretName: rustfs-credentials
+threads: 4
+workers: 2
+createSecrets: false

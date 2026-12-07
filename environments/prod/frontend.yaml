@@ -1,0 +1,24 @@
+certIssuer: letsencrypt-prod
+config:
+  api:
+    messages: https://messages.group-14-m7011e-ltu.se/api
+    users: https://users.group-14-m7011e-ltu.se/api
+  keycloak:
+    clientId: viluchat-frontend
+    realm: chat
+    url: https://login.group-14-m7011e-ltu.se
+  vapidPublicKey: ""
+  wsUrl: ""
+domain: group-14-m7011e-ltu.se
+image:
+  pullPolicy: IfNotPresent
+  repository: ghcr.io/vilu-chat/frontend-viluchat
+  tag: sha-eb0e61f
+port: 8080
+replicas: 1
+resources:
+  limits:
+    memory: 64Mi
+  requests:
+    cpu: 10m
+    memory: 16Mi

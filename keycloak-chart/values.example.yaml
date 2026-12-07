@@ -41,3 +41,6 @@ keycloak:
 domain: domain.example.com  # Change to your domain
 email: mail@example.com              # Change to your email
 certIssuer: letsencrypt-staging       # Use letsencrypt-prod for production
+
+# false when the Secrets are managed outside the chart (Sealed Secrets)
+createSecrets: true

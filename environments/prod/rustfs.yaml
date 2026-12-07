@@ -1,0 +1,27 @@
+bootstrap:
+  image: amazon/aws-cli:2.43.1
+buckets:
+  private:
+    - attachments
+  publicRead:
+    - avatars
+certIssuer: letsencrypt-prod
+cors:
+  allowedOrigins:
+    - https://group-14-m7011e-ltu.se
+domain: files.group-14-m7011e-ltu.se
+image:
+  pullPolicy: IfNotPresent
+  repository: rustfs/rustfs
+  tag: 1.0.0
+port: 9000
+resources:
+  limits:
+    memory: 1Gi
+  requests:
+    cpu: 50m
+    memory: 256Mi
+storage:
+  size: 10Gi
+  storageClassName: local-path
+createSecrets: false

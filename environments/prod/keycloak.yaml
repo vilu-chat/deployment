@@ -1,0 +1,30 @@
+certIssuer: letsencrypt-prod
+domain: login.group-14-m7011e-ltu.se
+email: vidnil-3@student.ltu.se
+keycloak:
+  adminUser: admin
+  database:
+    database: keycloak
+    host: keycloak-db
+    port: 5432
+    username: keycloak
+    vendor: postgres
+  image: quay.io/keycloak/keycloak:23.0
+  replicas: 1
+  resources:
+    limits:
+      cpu: "2"
+      memory: 1536Mi
+    requests:
+      cpu: 100m
+      memory: 256Mi
+postgres:
+  cpu: 1000m
+  image: postgres:16
+  memory: 1000Mi
+  resourceLimit: false
+  storage: 5Gi
+  storageClassName: local-path
+  timezone: Europe/Stockholm
+  user: keycloak
+createSecrets: false

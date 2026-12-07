@@ -4,6 +4,7 @@ metadata:
   name: {{ .Chart.Name }}-db-data
   annotations:
     helm.sh/resource-policy: keep
+    argocd.argoproj.io/sync-options: Delete=false,Prune=false
 spec:
   accessModes:
     - ReadWriteOnce
