@@ -1,0 +1,37 @@
+{{- if and .Values.rabbitmq .Values.rabbitmq.enabled }}
+# Applies other services' events (user.deleted) to this service's database.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Chart.Name }}-consumer
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+  labels:
+    app: {{ .Chart.Name }}-consumer
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: {{ .Chart.Name }}-consumer
+  template:
+    metadata:
+      labels:
+        # Not the web app's label, so its Service never sends traffic here.
+        app: {{ .Chart.Name }}-consumer
+    spec:
+      containers:
+        - name: consumer
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          # Replaces the image's entrypoint, so it never migrates.
+          command: ["python", "-m", "app.events.consumers"]
+          env:
+            {{- include "svc.env" . | nindent 12 }}
+            {{- include "svc.rabbitmqEnv" . | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            {{- toYaml .Values.consumer.resources | nindent 12 }}
+{{- end }}

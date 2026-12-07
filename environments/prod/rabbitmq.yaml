@@ -1,0 +1,17 @@
+appArmorUnconfined: false
+image:
+  pullPolicy: IfNotPresent
+  repository: rabbitmq
+  tag: 4.4.1-management
+memoryHighWatermark: 460MiB
+resources:
+  limits:
+    memory: 768Mi
+  requests:
+    cpu: 100m
+    memory: 256Mi
+storage:
+  size: 2Gi
+  storageClassName: local-path
+user: vilu_chat
+createSecrets: false

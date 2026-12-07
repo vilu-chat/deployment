@@ -1,4 +1,24 @@
 # deployment
+
+Argo CD deploys everything from `main`: `argocd/root.yaml` creates one Application per file in `argocd/apps/`,
+with values from `environments/prod/` and Sealed Secrets from `secrets/prod/`. **Pushing to `main` deploys.**
+The service repositories' CI pushes the new image tag to `environments/prod/` itself.
+
+## RabbitMQ and the event pipeline
+
+`rabbitmq-chart` is a single node with a persistent volume: no redundancy. The User Service chart adds the relay
+(publishes `user.deleted`) and the Message Service chart adds the consumer, both from the service's own image.
+
+- **Password:** sealed in `secrets/prod/rabbitmq-credentials.yaml`. RabbitMQ reads it only when its volume is
+  empty, so a new password also needs `rabbitmqctl change_password` in the pod.
+- **Management UI** (not exposed): `kubectl -n vilu-chat port-forward rabbitmq-0 15672`, then
+  <http://localhost:15672>, user `vilu_chat`. The password:
+  `kubectl -n vilu-chat get secret rabbitmq-credentials -o jsonpath='{.data.RABBITMQ_DEFAULT_PASS}' | base64 -d`
+- **Dead letters** (events the consumer could not apply):
+  `kubectl -n vilu-chat exec rabbitmq-0 -- rabbitmqctl list_queues name messages`
+- **Once, after the first deployment:** publish accounts that were deleted before the User Service wrote events:
+  `kubectl -n vilu-chat exec deploy/user-service -- python -m app.events.backfill`
+
 ## Keycloak login theme
 
 The theme is in `keycloak-chart/themes/viluchat` and is mounted into Keycloak from a ConfigMap. After `./install.sh`, enable it in the admin console:

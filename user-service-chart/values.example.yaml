@@ -49,5 +49,19 @@ domain: users.domain.example.com   # CHANGE THIS
 certIssuer: letsencrypt-staging    # Use letsencrypt-prod for production
 ingressPath: /api                  # /healthz, /readyz and /docs are not exposed
 
+# RabbitMQ (from rabbitmq-chart). With enabled: true the relay is deployed; it needs that chart's Secret.
+rabbitmq:
+  enabled: true
+  host: rabbitmq                      # the in-cluster Service of rabbitmq-chart
+  user: vilu_chat                     # must equal `user` in rabbitmq-chart
+  secretName: rabbitmq-credentials    # created by rabbitmq-chart
+relay:
+  resources:
+    limits:
+      memory: 256Mi
+    requests:
+      cpu: 10m
+      memory: 96Mi
+
 # false when the Secrets are managed outside the chart (Sealed Secrets)
 createSecrets: true

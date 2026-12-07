@@ -58,5 +58,19 @@ storage:
   bucket: attachments
   secretName: rustfs-credentials                      # created by rustfs-chart
 
+# RabbitMQ (from rabbitmq-chart). With enabled: true the consumer is deployed; it needs that chart's Secret.
+rabbitmq:
+  enabled: true
+  host: rabbitmq                      # the in-cluster Service of rabbitmq-chart
+  user: vilu_chat                     # must equal `user` in rabbitmq-chart
+  secretName: rabbitmq-credentials    # created by rabbitmq-chart
+consumer:
+  resources:
+    limits:
+      memory: 256Mi
+    requests:
+      cpu: 10m
+      memory: 96Mi
+
 # false when the Secrets are managed outside the chart (Sealed Secrets)
 createSecrets: true

@@ -1,0 +1,31 @@
+# Copy to values.yaml (gitignored) and edit.
+
+image:
+  repository: rabbitmq
+  tag: 4.4.1-management       # Ubuntu based; same RabbitMQ version as docker compose and CI
+  pullPolicy: IfNotPresent
+
+user: vilu_chat               # the relay and consumer log in as this user
+credentials:
+  password: "change-me"       # CHANGE THIS. Must be URL-safe: it is embedded in RABBITMQ_URL.
+
+storage:
+  size: 2Gi
+  storageClassName: local-path
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    memory: 768Mi
+
+# RabbitMQ does not reliably detect a container's memory limit, so publishers are paused at this
+# explicit amount instead. Keep it around 60% of resources.limits.memory.
+memoryHighWatermark: 460MiB
+
+# true if the pod fails to start because of AppArmor (the workaround the postgres charts use)
+appArmorUnconfined: false
+
+# false when the Secret is managed outside the chart (Sealed Secrets)
+createSecrets: true

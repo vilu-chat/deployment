@@ -1,4 +1,11 @@
 certIssuer: letsencrypt-prod
+consumer:
+  resources:
+    limits:
+      memory: 256Mi
+    requests:
+      cpu: 10m
+      memory: 96Mi
 cors:
   allowedOrigins:
     - https://group-14-m7011e-ltu.se
@@ -26,6 +33,11 @@ postgres:
   storageClassName: local-path
   timezone: Europe/Stockholm
   user: message_svc
+rabbitmq:
+  enabled: true
+  host: rabbitmq
+  secretName: rabbitmq-credentials
+  user: vilu_chat
 replicas: 1
 resources:
   limits:

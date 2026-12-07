@@ -23,3 +23,15 @@
   value: {{ join "," . | quote }}
 {{- end }}
 {{- end -}}
+
+{{/* Only for the relay or consumer: the web app never connects to RabbitMQ. */}}
+{{- define "svc.rabbitmqEnv" -}}
+- name: RABBITMQ_PASSWORD
+  valueFrom:
+    secretKeyRef:
+      name: {{ .Values.rabbitmq.secretName }}
+      key: RABBITMQ_DEFAULT_PASS
+# $(RABBITMQ_PASSWORD) is expanded by Kubernetes and must be defined before this entry.
+- name: RABBITMQ_URL
+  value: "amqp://{{ .Values.rabbitmq.user }}:$(RABBITMQ_PASSWORD)@{{ .Values.rabbitmq.host }}:5672/"
+{{- end -}}
