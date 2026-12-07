@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: message-service
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/vilu-chat/deployment.git
+    targetRevision: main
+    path: message-service-chart
+    helm:
+      releaseName: message-service
+      valueFiles:
+        - ../environments/prod/message-service.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: vilu-chat
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions:
+      - CreateNamespace=true
