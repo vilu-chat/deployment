@@ -8,7 +8,7 @@ domain: messages.group-14-m7011e-ltu.se
 image:
   pullPolicy: IfNotPresent
   repository: ghcr.io/vilu-chat/message-service
-  tag: sha-3161f86
+  tag: sha-323f01b
 ingressPath: /api
 keycloak:
   audience: chat-api
