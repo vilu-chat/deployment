@@ -22,7 +22,7 @@ postgres:
   cpu: 1000m
   image: postgres:16
   memory: 1000Mi
-  resourceLimit: false
+  resourceLimit: true
   storage: 5Gi
   storageClassName: local-path
   timezone: Europe/Stockholm

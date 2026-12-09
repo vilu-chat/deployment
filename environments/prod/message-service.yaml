@@ -27,8 +27,8 @@ postgres:
   cpu: 500m
   database: message_service
   image: postgres:16
-  memory: 512Mi
-  resourceLimit: false
+  memory: 1Gi
+  resourceLimit: true
   statStatements: true
   storage: 5Gi
   storageClassName: local-path

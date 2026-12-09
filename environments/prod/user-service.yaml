@@ -21,7 +21,7 @@ postgres:
   database: user_service
   image: postgres:16
   memory: 512Mi
-  resourceLimit: false
+  resourceLimit: true
   statStatements: true
   storage: 5Gi
   storageClassName: local-path
