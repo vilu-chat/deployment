@@ -30,6 +30,7 @@ postgres:
   # Same workaround as keycloak-chart (AppArmor profile Unconfined on the postgres container).
   appArmorUnconfined: true
   resourceLimit: false
+  statStatements: false        # true: preload pg_stat_statements (restarts Postgres; for load tests)
   cpu: "500m"
   memory: "512Mi"
 

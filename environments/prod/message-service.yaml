@@ -29,6 +29,7 @@ postgres:
   image: postgres:16
   memory: 512Mi
   resourceLimit: false
+  statStatements: true
   storage: 5Gi
   storageClassName: local-path
   timezone: Europe/Stockholm
