@@ -39,7 +39,7 @@ rabbitmq:
   host: rabbitmq
   secretName: rabbitmq-credentials
   user: vilu_chat
-replicas: 1
+replicas: 2
 resources:
   limits:
     memory: 384Mi
