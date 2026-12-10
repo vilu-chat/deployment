@@ -39,10 +39,8 @@ rabbitmq:
   host: rabbitmq
   secretName: rabbitmq-credentials
   user: vilu_chat
-replicas: 2
+replicas: 3
 resources:
-  limits:
-    memory: 384Mi
   requests:
     cpu: 50m
     memory: 128Mi
