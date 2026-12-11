@@ -6,6 +6,7 @@ metadata:
     cert-manager.io/cluster-issuer: {{ .Values.certIssuer }}
     traefik.ingress.kubernetes.io/router.entrypoints: websecure
     traefik.ingress.kubernetes.io/router.tls: "true"
+    traefik.ingress.kubernetes.io/router.middlewares: {{ .Release.Namespace }}-{{ .Chart.Name }}-security-headers@kubernetescrd
 spec:
   ingressClassName: traefik
   rules:

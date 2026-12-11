@@ -26,6 +26,9 @@ config:
   wsUrl: ""                   # WebSocket gateway, not deployed yet
   vapidPublicKey: ""
 
+# Public address of file storage. In production it is set once in environments/prod/shared.yaml.
+filesUrl: https://files.domain.example.com   # CHANGE THIS
+
 # Ingress
 domain: domain.example.com    # CHANGE THIS: must equal the CORS origin of the services and the Keycloak client's redirect URI
 certIssuer: letsencrypt-staging   # Use letsencrypt-prod for production

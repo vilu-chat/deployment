@@ -15,6 +15,7 @@ spec:
       releaseName: rustfs
       valueFiles:
         - ../environments/prod/rustfs.yaml
+        - ../environments/prod/shared.yaml
   destination:
     server: https://kubernetes.default.svc
     namespace: vilu-chat

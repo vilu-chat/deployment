@@ -1,0 +1,30 @@
+{{- $filesUrl := required "filesUrl is required by the Content Security Policy" .Values.filesUrl }}
+{{- $backends := list .Values.config.api.users .Values.config.api.messages .Values.config.keycloak.url $filesUrl }}
+{{- with .Values.config.wsUrl }}
+{{- $backends = append $backends . }}
+{{- end }}
+{{- $connectSources := list "'self'" }}
+{{- range $backends }}
+{{- $url := urlParse . }}
+{{- $connectSources = append $connectSources (printf "%s://%s" $url.scheme $url.host) }}
+{{- end }}
+{{- $keycloak := urlParse .Values.config.keycloak.url }}
+{{- $files := urlParse $filesUrl }}
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: {{ .Chart.Name }}-security-headers
+spec:
+  headers:
+    contentTypeNosniff: true
+    referrerPolicy: strict-origin-when-cross-origin
+    contentSecurityPolicy: >-
+      default-src 'self';
+      script-src 'self';
+      style-src 'self';
+      img-src 'self' blob: data: {{ $files.scheme }}://{{ $files.host }};
+      connect-src {{ $connectSources | uniq | join " " }};
+      frame-src 'self' {{ $keycloak.scheme }}://{{ $keycloak.host }};
+      object-src 'none';
+      base-uri 'self';
+      frame-ancestors 'self'

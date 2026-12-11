@@ -48,7 +48,6 @@ storage:
   bucket: attachments
   enabled: true
   endpointInternal: http://rustfs:9000
-  endpointPublic: https://files.group-14-m7011e-ltu.se
   secretName: rustfs-credentials
 threads: 4
 workers: 2

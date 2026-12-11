@@ -4,6 +4,13 @@ Argo CD deploys everything from `main`: `argocd/root.yaml` creates one Applicati
 with values from `environments/prod/` and Sealed Secrets from `secrets/prod/`. **Pushing to `main` deploys.**
 The service repositories' CI pushes the new image tag to `environments/prod/` itself.
 
+## Shared values
+
+`environments/prod/shared.yaml` holds values that several charts must agree on. `filesUrl`, the public address of
+file storage, is used by the RustFS ingress, by the Message Service to sign upload and download links, and by the
+frontend's Content Security Policy. Change it there only. When installing a chart by hand, set `filesUrl` in its
+`values.yaml`.
+
 ## RabbitMQ and the event pipeline
 
 `rabbitmq-chart` is a single node with a persistent volume: no redundancy. The User Service chart adds the relay

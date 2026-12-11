@@ -27,7 +27,7 @@
 {{/* File storage settings, only for the app container (the migration Job does not need them). */}}
 {{- define "svc.storageEnv" -}}
 - name: STORAGE_ENDPOINT_PUBLIC
-  value: {{ required "storage.endpointPublic is required when storage.enabled" .Values.storage.endpointPublic | quote }}
+  value: {{ required "filesUrl is required when storage.enabled" .Values.filesUrl | quote }}
 - name: STORAGE_ENDPOINT_INTERNAL
   value: {{ required "storage.endpointInternal is required when storage.enabled" .Values.storage.endpointInternal | quote }}
 - name: STORAGE_BUCKET_ATTACHMENTS

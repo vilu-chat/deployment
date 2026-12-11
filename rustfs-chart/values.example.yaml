@@ -39,7 +39,8 @@ bootstrap:
 
 # Ingress: browsers talk to RustFS directly through presigned URLs.
 # Services must use the same address in STORAGE_ENDPOINT_PUBLIC, because a presigned URL is bound to its host.
-domain: files.domain.example.com   # CHANGE THIS
+# Public address of file storage. In production it is set once in environments/prod/shared.yaml.
+filesUrl: https://files.domain.example.com   # CHANGE THIS
 certIssuer: letsencrypt-prod
 
 # false when the Secrets are managed outside the chart (Sealed Secrets)

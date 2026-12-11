@@ -52,9 +52,10 @@ ingressPath: /api                  # /healthz, /readyz and /docs are not exposed
 
 # File storage (RustFS from rustfs-chart). Install rustfs-chart first: the Secret it creates must exist
 # before the pods start. With enabled: false the service runs and anything that needs a file answers 503.
+# Public address of file storage. In production it is set once in environments/prod/shared.yaml.
+filesUrl: https://files.domain.example.com   # CHANGE THIS
 storage:
   enabled: true
-  endpointPublic: https://files.domain.example.com   # CHANGE THIS: what browsers use; presigned URLs are signed for it
   endpointInternal: http://rustfs:9000               # the in-cluster Service of rustfs-chart
   bucket: attachments
   secretName: rustfs-credentials                      # created by rustfs-chart
