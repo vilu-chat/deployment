@@ -13,7 +13,7 @@ domain: group-14-m7011e-ltu.se
 image:
   pullPolicy: IfNotPresent
   repository: ghcr.io/vilu-chat/frontend-viluchat
-  tag: sha-ceb744e
+  tag: sha-6e0244c
 port: 8080
 replicas: 1
 resources:
