@@ -8,7 +8,7 @@ config:
     realm: chat
     url: https://login.group-14-m7011e-ltu.se
   vapidPublicKey: ""
-  wsUrl: ""
+  wsUrl: wss://ws.group-14-m7011e-ltu.se/ws
 domain: group-14-m7011e-ltu.se
 image:
   pullPolicy: IfNotPresent
