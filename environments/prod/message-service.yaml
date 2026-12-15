@@ -39,6 +39,13 @@ rabbitmq:
   host: rabbitmq
   secretName: rabbitmq-credentials
   user: vilu_chat
+relay:
+  resources:
+    limits:
+      memory: 256Mi
+    requests:
+      cpu: 10m
+      memory: 96Mi
 replicas: 3
 resources:
   requests:
