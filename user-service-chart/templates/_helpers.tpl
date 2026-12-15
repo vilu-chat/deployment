@@ -24,6 +24,23 @@
 {{- end }}
 {{- end -}}
 
+{{/* Only for the app and the relay: the service account that renames and deletes users in Keycloak. */}}
+{{- define "svc.keycloakAdminEnv" -}}
+{{- with .Values.keycloak.admin }}
+- name: KEYCLOAK_BASE_URL
+  value: {{ .baseUrl | quote }}
+- name: KEYCLOAK_REALM
+  value: {{ .realm | quote }}
+- name: KEYCLOAK_ADMIN_CLIENT_ID
+  value: {{ .clientId | quote }}
+- name: KEYCLOAK_ADMIN_CLIENT_SECRET
+  valueFrom:
+    secretKeyRef:
+      name: {{ .secretName | default (printf "%s-keycloak-admin" $.Chart.Name) }}
+      key: KEYCLOAK_ADMIN_CLIENT_SECRET
+{{- end }}
+{{- end -}}
+
 {{/* Only for the relay or consumer: the web app never connects to RabbitMQ. */}}
 {{- define "svc.rabbitmqEnv" -}}
 - name: RABBITMQ_PASSWORD

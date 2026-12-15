@@ -33,6 +33,7 @@ spec:
             - {{ .Values.threads | quote }}
           env:
             {{- include "svc.env" . | nindent 12 }}
+            {{- include "svc.keycloakAdminEnv" . | nindent 12 }}
           ports:
             - name: http
               containerPort: {{ .Values.port }}

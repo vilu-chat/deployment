@@ -29,6 +29,7 @@ spec:
           command: ["python", "-m", "app.events.relay"]
           env:
             {{- include "svc.env" . | nindent 12 }}
+            {{- include "svc.keycloakAdminEnv" . | nindent 12 }}
             {{- include "svc.rabbitmqEnv" . | nindent 12 }}
           securityContext:
             allowPrivilegeEscalation: false

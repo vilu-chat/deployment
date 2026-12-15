@@ -39,6 +39,14 @@ keycloak:
   issuer: https://auth.domain.example.com/realms/chat   # CHANGE THIS: must equal the token's "iss"
   jwksUrl: http://keycloak:8080/realms/chat/protocol/openid-connect/certs  # in-cluster Service
   audience: chat-api
+  # Service account that renames and deletes users in Keycloak (Admin API). Remove the block to turn it off:
+  # renaming then answers 503 and deleted accounts stay in Keycloak. See the user-service README.
+  admin:
+    baseUrl: http://keycloak:8080        # in-cluster Service
+    realm: chat
+    clientId: user-service               # a confidential client with a service account
+    clientSecret: change-me              # CHANGE THIS
+    # secretName: user-service-keycloak-admin   # set it when createSecrets is false
 
 # Browser origins allowed to call the API (exact, no trailing slash)
 cors:
