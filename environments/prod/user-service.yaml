@@ -14,14 +14,10 @@ keycloak:
   audience: chat-api
   issuer: https://login.group-14-m7011e-ltu.se/realms/chat
   jwksUrl: http://keycloak:8080/realms/chat/protocol/openid-connect/certs
-  keycloak:
-    audience: chat-api
-    issuer: https://login.group-14-m7011e-ltu.se/realms/chat
-    jwksUrl: http://keycloak:8080/realms/chat/protocol/openid-connect/certs
-    admin:
-      baseUrl: http://keycloak:8080
-      realm: chat
-      clientId: user-service
+  admin:
+    baseUrl: http://keycloak:8080
+    realm: chat
+    clientId: user-service
 port: 8001
 postgres:
   appArmorUnconfined: true
