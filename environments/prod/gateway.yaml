@@ -1,0 +1,30 @@
+allowedOrigins:
+  - https://group-14-m7011e-ltu.se
+certIssuer: letsencrypt-prod
+domain: ws.group-14-m7011e-ltu.se
+image:
+  pullPolicy: IfNotPresent
+  repository: ghcr.io/vilu-chat/gateway
+  # Replaced by the gateway repo's CI on every build from main. Until the first build the pod cannot pull.
+  tag: sha-unbuilt
+ingressPath: /ws
+keycloak:
+  audience: chat-api
+  issuer: https://login.group-14-m7011e-ltu.se/realms/chat
+  jwksUrl: http://keycloak:8080/realms/chat/protocol/openid-connect/certs
+maxConnectionsPerUser: 10
+port: 8003
+rabbitmq:
+  host: rabbitmq
+  secretName: rabbitmq-credentials
+  user: vilu_chat
+redis:
+  url: redis://redis:6379/0
+replicas: 2
+resources:
+  limits:
+    memory: 128Mi
+  requests:
+    cpu: 20m
+    memory: 32Mi
+shutdownTimeoutSeconds: 15

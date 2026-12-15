@@ -35,6 +35,24 @@ password; it is only reachable inside the namespace. A restart makes every user 
 and the notification service then sends pushes instead, which is the intended fallback. Service name `redis`, port 6379
 (`REDIS_URL=redis://redis:6379/0`). There are no secrets in the chart and no `values.yaml` is needed.
 
+## Gateway (WebSocket)
+
+`gateway-chart` runs the Go gateway (2 replicas, no database, no secrets of its own) and exposes `wss://ws.<domain>/ws`
+through Traefik. It reads `redis` for presence and `rabbitmq-credentials` for the broker, and validates tokens against
+Keycloak's in-cluster JWKS URL like the other services. Each replica gets every event and only delivers to its own
+sockets, so scaling never duplicates anything. A restart or rollout drops that pod's sockets; clients reconnect with
+jitter and catch up over REST.
+
+- `/healthz` is liveness and checks nothing else, so a Redis or RabbitMQ outage never restarts a pod. `/readyz` includes
+  Redis: with Redis down a pod takes no new sockets but keeps the ones it has.
+- `allowedOrigins` must list the frontend's exact origin, or every browser socket is refused with 403.
+- **Before pushing this to `main`:** the image `ghcr.io/vilu-chat/gateway` must exist. The tag in
+  `environments/prod/gateway.yaml` is the placeholder `sha-unbuilt`, which the gateway repo's CI replaces after its first
+  build from `main`. Needs DNS for `ws.group-14-m7011e-ltu.se` (a certificate is requested by cert-manager).
+- **To turn it on for users:** set `config.wsUrl: wss://ws.group-14-m7011e-ltu.se/ws` in `environments/prod/frontend.yaml`
+  (the frontend's Content-Security-Policy picks it up from there). Leave it empty until the gateway is healthy: an empty
+  value switches realtime off in the app.
+
 ## Keycloak login theme
 
 The theme is in `keycloak-chart/themes/viluchat` and is mounted into Keycloak from a ConfigMap. After `./install.sh`, enable it in the admin console:

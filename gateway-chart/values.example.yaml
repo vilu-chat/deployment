@@ -1,0 +1,47 @@
+# Copy to values.yaml (gitignored) and edit. There are no secrets in this chart of its own: the RabbitMQ password
+# comes from the existing rabbitmq-credentials Secret.
+
+image:
+  repository: ghcr.io/vilu-chat/gateway
+  tag: sha-unbuilt            # pinned: CI rewrites this with the sha-... tag of every build from main
+  pullPolicy: IfNotPresent
+
+# Sockets are spread over the replicas by the ingress. Every replica receives every event and only delivers to
+# its own sockets, so more replicas never mean duplicates. A rollout or crash drops that pod's sockets; clients
+# reconnect with jitter and catch up over REST.
+replicas: 2
+port: 8003
+
+# Redis (presence and acks) and the broker.
+redis:
+  url: redis://redis:6379/0
+rabbitmq:
+  host: rabbitmq
+  user: vilu_chat
+  secretName: rabbitmq-credentials
+
+# Keycloak (token validation, same as the other services)
+keycloak:
+  issuer: https://login.group-14-m7011e-ltu.se/realms/chat
+  jwksUrl: http://keycloak:8080/realms/chat/protocol/openid-connect/certs  # in-cluster Service
+  audience: chat-api
+
+# Browser origins allowed to open a WebSocket (exact, no trailing slash). A browser always sends Origin, and a
+# socket from any other page is refused, because WebSockets are not covered by CORS.
+allowedOrigins:
+  - https://group-14-m7011e-ltu.se   # CHANGE THIS: where the frontend is served
+
+maxConnectionsPerUser: 10
+shutdownTimeoutSeconds: 15
+
+# Ingress. The frontend's config.wsUrl must be wss://<domain>/ws
+domain: ws.group-14-m7011e-ltu.se   # CHANGE THIS
+certIssuer: letsencrypt-prod
+ingressPath: /ws                    # /healthz and /readyz are not exposed
+
+resources:
+  requests:
+    cpu: 20m
+    memory: 32Mi
+  limits:
+    memory: 128Mi

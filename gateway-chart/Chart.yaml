@@ -1,0 +1,6 @@
+apiVersion: v2
+name: gateway
+description: vilu-chat WebSocket gateway (Go). Stateless; presence lives in Redis, events come from RabbitMQ
+type: application
+version: 1.0.0
+appVersion: "unreleased"

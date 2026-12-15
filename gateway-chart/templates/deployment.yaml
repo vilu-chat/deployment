@@ -1,0 +1,94 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Chart.Name }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+  labels:
+    app: {{ .Chart.Name }}
+spec:
+  replicas: {{ .Values.replicas }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      # Never drop below the current capacity: every pod that goes away closes its sockets.
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: {{ .Chart.Name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Chart.Name }}
+    spec:
+      # preStop wait + the gateway's own graceful shutdown + some margin.
+      terminationGracePeriodSeconds: {{ add 5 (int .Values.shutdownTimeoutSeconds) 10 }}
+      containers:
+        - name: {{ .Chart.Name }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: PORT
+              value: {{ .Values.port | quote }}
+            - name: RABBITMQ_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.rabbitmq.secretName }}
+                  key: RABBITMQ_DEFAULT_PASS
+            # $(RABBITMQ_PASSWORD) is expanded by Kubernetes and must be defined before this entry.
+            - name: RABBITMQ_URL
+              value: "amqp://{{ .Values.rabbitmq.user }}:$(RABBITMQ_PASSWORD)@{{ .Values.rabbitmq.host }}:5672/"
+            - name: REDIS_URL
+              value: {{ .Values.redis.url | quote }}
+            - name: KEYCLOAK_ISSUER
+              value: {{ .Values.keycloak.issuer | quote }}
+            - name: KEYCLOAK_JWKS_URL
+              value: {{ .Values.keycloak.jwksUrl | quote }}
+            - name: KEYCLOAK_AUDIENCE
+              value: {{ .Values.keycloak.audience | quote }}
+            - name: ALLOWED_ORIGINS
+              value: {{ join "," (required "allowedOrigins is required" .Values.allowedOrigins) | quote }}
+            - name: MAX_CONNECTIONS_PER_USER
+              value: {{ .Values.maxConnectionsPerUser | quote }}
+            - name: SHUTDOWN_TIMEOUT_SECONDS
+              value: {{ .Values.shutdownTimeoutSeconds | quote }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.port }}
+              protocol: TCP
+          lifecycle:
+            preStop:
+              # The pod leaves the Service endpoints at about the same time as it gets SIGTERM. Waiting a little
+              # keeps new sockets from landing on a pod that is already refusing them.
+              exec:
+                command: ["sleep", "5"]
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 2
+            failureThreshold: 15
+          # Liveness checks nothing but the process: a Redis or RabbitMQ outage must never restart the pod,
+          # which would drop every socket on it.
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 3
+          # Readiness includes Redis. A pod that cannot record presence takes no new sockets; the ones it has stay.
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+          securityContext:
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
