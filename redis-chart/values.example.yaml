@@ -1,0 +1,16 @@
+# Copy to values.yaml (gitignored) and edit. There are no secrets in this chart.
+
+image:
+  repository: redis
+  tag: 7.4-alpine             # same as docker compose
+  pullPolicy: IfNotPresent
+
+# Keep this well below resources.limits.memory. Keys only hold presence and acks, so this is generous.
+maxmemory: 128mb
+
+resources:
+  requests:
+    cpu: 20m
+    memory: 64Mi
+  limits:
+    memory: 192Mi

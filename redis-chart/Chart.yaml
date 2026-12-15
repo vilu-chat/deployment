@@ -1,0 +1,6 @@
+apiVersion: v2
+name: redis
+description: Ephemeral Redis for vilu-chat's presence and delivery acks (no persistence)
+type: application
+version: 1.0.0
+appVersion: "7.4"

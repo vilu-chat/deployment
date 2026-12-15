@@ -1,0 +1,11 @@
+image:
+  pullPolicy: IfNotPresent
+  repository: redis
+  tag: 7.4-alpine
+maxmemory: 128mb
+resources:
+  limits:
+    memory: 192Mi
+  requests:
+    cpu: 20m
+    memory: 64Mi
