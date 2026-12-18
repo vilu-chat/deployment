@@ -6,7 +6,7 @@ image:
   pullPolicy: IfNotPresent
   repository: ghcr.io/vilu-chat/gateway
   # Replaced by the gateway repo's CI on every build from main. Until the first build the pod cannot pull.
-  tag: sha-1259c61
+  tag: sha-0b49029
 ingressPath: /ws
 keycloak:
   audience: chat-api
